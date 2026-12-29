@@ -258,8 +258,10 @@ const DEFAULT_CENTRE: CoordinatePair = [
 
 const DEFAULT_ZOOM = 8;
 
+// Satellite-only by default: the existing CARTO label overlay requires an API key.
+// Keep all basemap options and existing saved preferences unchanged.
 const DEFAULT_BASEMAP: BaseMapId =
-  "hybridOpenSource";
+  "esriWorldImagery";
 const WEB_DRAWING_LINE_COLOR =
   "#DC2626";
 const WEB_DRAWING_SELECTED_COLOR =
@@ -885,7 +887,7 @@ const MAP_TEXT = {
       "Ekar",
 
     searchPlaceholder:
-      "Find address or place",
+      "Cari alamat atau tempat",
 
     search:
       "Cari",

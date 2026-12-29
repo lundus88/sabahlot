@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode, type TouchEvent as ReactTouchEvent } from "react";
+import { Fragment, useRef, type ReactNode, type TouchEvent as ReactTouchEvent } from "react";
 
 import { Icon } from "@/app/components/Map";
 import type { AppMode } from "@/lib/appMode/appModeStorage";
@@ -69,6 +69,14 @@ const MODULE_ICON_PATHS: Record<ModuleId, ReactNode> = {
       <path d="M4 12h6" />
     </>
   ),
+};
+
+// Display grouping only: MODULE_ORDER and the existing actions remain authoritative.
+const GROUP_LABELS: Partial<Record<ModuleId, { en: string; ms: string }>> = {
+  document_guide: { en: "Land & records", ms: "Tanah & rekod" },
+  map_drawing: { en: "Map & planning", ms: "Peta & perancangan" },
+  service_request: { en: "Help & account", ms: "Bantuan & akaun" },
+  advanced_mode: { en: "Workspace mode", ms: "Mod penggunaan" },
 };
 
 const EDGE_SWIPE_OPEN_THRESHOLD = 40;
@@ -178,11 +186,13 @@ export default function CategoryDrawer({
         onTouchStart={handlePanelTouchStart}
         onTouchMove={handlePanelTouchMove}
         aria-hidden={!open}
+        inert={!open}
       >
         <div className="sl-category-drawer-header">
-          <span className="sl-category-drawer-brand">
-            {brandLabel}
-          </span>
+          <div className="sl-category-drawer-brand">
+            <span className="sl-category-brand-mark" aria-hidden="true">SL</span>
+            <span><strong>{brandLabel}</strong><small>powered by Myukur</small></span>
+          </div>
           <button
             type="button"
             className="sl-icon-button"
@@ -195,60 +205,44 @@ export default function CategoryDrawer({
           </button>
         </div>
 
-        <nav className="sl-category-list">
-          {MODULE_ORDER.map((id) => {
+        <nav className="sl-category-list" aria-label={text.menuButton}>
+          {MODULE_ORDER.filter((id) => id !== "advanced_mode").map((id) => {
             const navModule = text.modules[id];
-
-            if (id === "advanced_mode") {
-              return (
-                <div
-                  key={id}
-                  className="sl-category-item sl-category-item-mode"
+            const group = GROUP_LABELS[id]?.[language === "ms" ? "ms" : "en"];
+            return (
+              <Fragment key={id}>
+                {group && <h2 className="sl-category-section-label">{group}</h2>}
+                <button
+                  type="button"
+                  className={`sl-category-item ${id === "document_guide" ? "is-primary" : ""}`}
+                  onClick={() => onSelectCategory(id)}
                 >
                   <div className="sl-category-item-icon">
                     <Icon>{MODULE_ICON_PATHS[id]}</Icon>
                   </div>
                   <div className="sl-category-item-copy">
-                    <span className="sl-category-item-label">
-                      {navModule.label}
-                    </span>
-                    <span className="sl-category-item-description">
-                      {navModule.description}
-                    </span>
+                    <span className="sl-category-item-label">{navModule.label}</span>
+                    <span className="sl-category-item-description">{navModule.description}</span>
                   </div>
-                  <ModeToggle
-                    mode={appMode}
-                    onModeChange={onModeChange}
-                    language={language}
-                  />
-                </div>
-              );
-            }
-
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`sl-category-item ${
-                  id === "document_guide" ? "is-primary" : ""
-                }`}
-                onClick={() => onSelectCategory(id)}
-              >
-                <div className="sl-category-item-icon">
-                  <Icon>{MODULE_ICON_PATHS[id]}</Icon>
-                </div>
-                <div className="sl-category-item-copy">
-                  <span className="sl-category-item-label">
-                    {navModule.label}
-                  </span>
-                  <span className="sl-category-item-description">
-                    {navModule.description}
-                  </span>
-                </div>
-              </button>
+                </button>
+              </Fragment>
             );
           })}
         </nav>
+        <div className="sl-category-mode-footer">
+          <h2 className="sl-category-section-label">
+            {GROUP_LABELS.advanced_mode?.[language === "ms" ? "ms" : "en"]}
+          </h2>
+          <div className="sl-category-item sl-category-item-mode">
+            <div className="sl-category-item-icon">
+              <Icon>{MODULE_ICON_PATHS.advanced_mode}</Icon>
+            </div>
+            <div className="sl-category-item-copy">
+              <span className="sl-category-item-label">{text.modules.advanced_mode.label}</span>
+            </div>
+            <ModeToggle mode={appMode} onModeChange={onModeChange} language={language} />
+          </div>
+        </div>
       </aside>
     </>
   );

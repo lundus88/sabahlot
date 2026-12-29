@@ -8805,3 +8805,308 @@ select:focus-visible {
     min-height: 48px;
   }
 }
+
+/* SabahLot premium facelift — presentation only. Existing map geometry,
+   control zones, workflow handlers, export and cloud contracts are unchanged. */
+.sl-app-shell {
+  --sl-facelift-navy: #173b5b;
+  --sl-facelift-ink: #13253b;
+  --sl-facelift-line: #dce5eb;
+  --sl-facelift-muted: #52657a;
+  --sl-facelift-accent: #176b78;
+}
+
+.sl-app-shell .sl-topbar {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(221, 230, 237, 0.95);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(10, 31, 48, 0.18);
+}
+.sl-app-shell .sl-topbar .sl-icon-button,
+.sl-app-shell .sl-topbar .sl-search {
+  border-color: var(--sl-facelift-line);
+  background-color: #f6f9fb;
+  color: var(--sl-facelift-ink);
+  box-shadow: none;
+}
+.sl-app-shell .sl-topbar .sl-icon-button:hover,
+.sl-app-shell .sl-topbar .sl-icon-button.is-active {
+  border-color: #8cabbc;
+  color: var(--sl-facelift-navy);
+  background: #e9f2f5;
+}
+.sl-app-shell .sl-brand-chip strong { color: var(--sl-facelift-ink); font-weight: 800; }
+.sl-app-shell .sl-brand-mark,
+.sl-app-shell .sl-category-brand-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: #fff;
+  background: var(--sl-facelift-navy);
+  border: 0;
+  box-shadow: none;
+  font-weight: 800;
+}
+.sl-app-shell .sl-search button {
+  background: var(--sl-facelift-navy);
+  color: #fff;
+  box-shadow: none;
+}
+.sl-app-shell .sl-search input { color: var(--sl-facelift-ink); }
+.sl-app-shell .sl-search input::placeholder { color: var(--sl-facelift-muted); opacity: 1; }
+.sl-app-shell .sl-map-navigation {
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(10, 31, 48, 0.15);
+}
+
+/* The complete existing module list remains in MODULE_ORDER. Groups reduce
+   scanning effort; descriptions wrap instead of being clipped. */
+.sl-app-shell .sl-category-drawer { width: min(370px, 94vw); background: #fff; }
+.sl-app-shell .sl-category-drawer-header {
+  min-height: 72px;
+  padding: 14px 18px;
+  padding-top: max(14px, env(safe-area-inset-top));
+  border-bottom-color: var(--sl-facelift-line);
+}
+.sl-category-drawer-brand { display: flex; gap: 12px; align-items: center; }
+.sl-category-brand-mark { width: 38px; height: 38px; border-radius: 10px; font-size: 13px; }
+.sl-category-drawer-brand strong { display: block; color: var(--sl-facelift-ink); font-size: 15px; line-height: 1.2; }
+.sl-category-drawer-brand small { display: block; margin-top: 4px; color: var(--sl-facelift-muted); font-size: 10px; font-weight: 600; }
+.sl-app-shell .sl-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px max(16px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.sl-category-section-label {
+  margin: 12px 8px 3px;
+  color: var(--sl-facelift-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.sl-app-shell .sl-category-item {
+  flex: 0 0 auto;
+  min-height: 54px;
+  padding: 9px 10px;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+}
+.sl-app-shell .sl-category-item:hover { background: #f3f7f9; }
+.sl-app-shell .sl-category-item.is-primary {
+  border-color: #cddde8;
+  background: #edf4f8;
+}
+.sl-app-shell .sl-category-item-icon { width: 34px; height: 34px; color: var(--sl-facelift-navy); background: #edf3f7; }
+.sl-app-shell .sl-category-item-label { color: var(--sl-facelift-ink); font-size: 13px; line-height: 1.35; }
+.sl-app-shell .sl-category-item-description {
+  overflow: visible;
+  color: var(--sl-facelift-muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.sl-app-shell .sl-category-item-mode {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  margin: 0;
+  gap: 8px 10px;
+  border: 1px solid var(--sl-facelift-line);
+  background: #f7fafb;
+}
+.sl-app-shell .sl-category-item-mode .sl-mode-toggle { grid-column: 2; gap: 10px; min-height: 44px; }
+.sl-app-shell .sl-mode-toggle.is-advanced .sl-mode-toggle-track { background: var(--sl-facelift-accent); }
+
+/* Keep both recommended actions visible, retain recommendation priority,
+   and allow the user to dismiss the guide while working on the map. */
+.sl-app-shell .sl-smart-next {
+  width: min(372px, calc(100vw - 36px));
+  right: 18px;
+  bottom: max(38px, calc(env(safe-area-inset-bottom) + 30px));
+  padding: 15px;
+  border: 1px solid var(--sl-facelift-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 34px rgba(12, 31, 48, 0.19);
+  backdrop-filter: none;
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sl-app-shell .sl-smart-next-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+}
+.sl-app-shell .sl-smart-next-heading h2 { margin: 0; color: var(--sl-facelift-ink); font-size: 15px; letter-spacing: -0.015em; }
+.sl-smart-next-toggle {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px -3px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: var(--sl-facelift-navy);
+  background: #eef4f7;
+  cursor: pointer;
+}
+.sl-smart-next-toggle span,
+.sl-smart-next-arrow {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.sl-smart-next-arrow { transform: rotate(-45deg); margin-right: 3px; }
+.sl-app-shell .sl-smart-next-list { display: grid; gap: 7px; overflow: visible; padding: 0; }
+.sl-app-shell .sl-smart-next-item {
+  grid-template-columns: minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 10px 12px;
+  color: var(--sl-facelift-ink);
+  border-color: var(--sl-facelift-line);
+  border-radius: 11px;
+  background: #f8fafb;
+}
+.sl-app-shell .sl-smart-next-item.is-primary { background: var(--sl-facelift-navy); border-color: var(--sl-facelift-navy); color: #fff; }
+.sl-app-shell .sl-smart-next-item.is-primary small { color: #e1edf4; }
+.sl-app-shell .sl-smart-next-item:not(.is-primary):hover { background: #eaf1f5; border-color: #9eb5c4; }
+.sl-app-shell .sl-smart-next-item.is-primary:hover { background: #214b6e; }
+.sl-app-shell .sl-smart-next-copy strong { font-size: 13px; line-height: 1.35; }
+.sl-app-shell .sl-smart-next-copy small { color: var(--sl-facelift-muted); font-size: 11px; line-height: 1.4; }
+.sl-app-shell .sl-smart-next.is-collapsed { width: fit-content; max-width: calc(100vw - 36px); padding: 8px 11px; }
+.sl-app-shell .sl-smart-next.is-collapsed .sl-smart-next-heading { margin: 0; }
+.sl-smart-next.is-collapsed .sl-smart-next-toggle span { transform: rotate(225deg); }
+/* Keep the guide clear of the working area while the existing drawing
+   action bar or lot summary are visible. It remains accessible via the menu. */
+.sl-app-shell:has(.sl-context-toolbar) .sl-smart-next { display: none; }
+.sl-app-shell:has(.sl-floating-summary-card) .sl-smart-next { bottom: 100px; }
+
+@media (max-width: 768px) {
+  .sl-app-shell .sl-category-drawer { width: min(360px, 94vw); }
+  .sl-app-shell .sl-smart-next {
+    right: 10px;
+    left: 10px;
+    width: auto;
+    bottom: max(32px, calc(env(safe-area-inset-bottom) + 26px));
+    padding: 12px;
+    max-height: 42dvh;
+  }
+  .sl-app-shell .sl-smart-next.is-collapsed { left: auto; width: fit-content; max-width: calc(100vw - 20px); }
+  .sl-app-shell .sl-smart-next-heading h2 { font-size: 14px; }
+  .sl-app-shell .sl-smart-next-item { flex: initial; min-height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sl-app-shell .sl-category-drawer,
+  .sl-app-shell .sl-category-item { transition: none; }
+}
+
+/* Final mobile contrast and touch-target alignment. The prior mobile CSS uses
+   !important for its control zones, so this scoped override matches it. */
+@media (max-width: 768px) {
+  .sl-app-shell .sl-map-shell {
+    --sl-mobile-header-height: 86px;
+    --sl-mobile-secondary-top: calc(max(8px, env(safe-area-inset-top)) + 94px);
+    --sl-mobile-panel-top: calc(max(8px, env(safe-area-inset-top)) + 136px);
+  }
+  .sl-app-shell .sl-topbar {
+    grid-template-columns: 36px 36px minmax(64px, 1fr) auto auto !important;
+    grid-template-rows: 36px 34px !important;
+    height: 86px !important;
+    min-height: 86px !important;
+    background: #fbfdfe !important;
+    border: 1px solid var(--sl-facelift-line) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 8px 24px rgba(10, 31, 48, 0.18) !important;
+  }
+  .sl-app-shell .sl-topbar .sl-icon-button,
+  .sl-app-shell .sl-topbar .sl-region-pill,
+  .sl-app-shell .sl-topbar .sl-language-compact-trigger {
+    height: 36px !important;
+    min-height: 36px !important;
+    color: var(--sl-facelift-navy) !important;
+    background: #edf3f7 !important;
+    border: 1px solid var(--sl-facelift-line) !important;
+    box-shadow: none !important;
+  }
+  .sl-app-shell .sl-topbar .sl-icon-button,
+  .sl-app-shell .sl-topbar .sl-language-compact-trigger {
+    width: 36px !important;
+    min-width: 36px !important;
+  }
+  .sl-app-shell .sl-topbar .sl-brand-chip,
+  .sl-app-shell .sl-topbar .sl-topbar-actions { height: 36px !important; }
+  .sl-app-shell .sl-topbar .sl-brand-chip { min-height: 36px !important; }
+  .sl-app-shell .sl-topbar .sl-brand-chip strong { color: var(--sl-facelift-ink) !important; }
+  .sl-app-shell .sl-topbar .sl-search {
+    height: 34px !important;
+    min-height: 34px !important;
+    grid-template-columns: minmax(0, 1fr) 32px !important;
+    padding: 0 2px 0 10px !important;
+    background: #f1f5f8 !important;
+    border: 1px solid var(--sl-facelift-line) !important;
+    box-shadow: none !important;
+  }
+  .sl-app-shell .sl-topbar .sl-search input { color: var(--sl-facelift-ink) !important; }
+  .sl-app-shell .sl-topbar .sl-search input::placeholder { color: var(--sl-facelift-muted) !important; }
+  .sl-app-shell .sl-topbar .sl-search button {
+    display: grid !important;
+    place-items: center;
+    width: 30px !important;
+    height: 28px !important;
+    color: #fff !important;
+    background: var(--sl-facelift-navy) !important;
+  }
+  /* The label is a sibling of the map shell, not its child: use an explicit
+     position rather than an out-of-scope --sl-mobile-secondary-top variable. */
+  .sl-app-shell .sl-public-beta-label {
+    top: calc(max(8px, env(safe-area-inset-top)) + 92px) !important;
+  }
+  .sl-app-shell:has(.sl-floating-summary-card) .sl-smart-next { bottom: calc(env(safe-area-inset-bottom) + 142px); }
+}
+
+/* The existing public/surveyor switch stays visible, even when the menu
+   needs scrolling. No module or app-mode behavior changes. */
+.sl-category-mode-footer {
+  flex: 0 0 auto;
+  padding: 3px 12px 12px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--sl-facelift-line);
+  background: #fff;
+}
+.sl-category-mode-footer .sl-category-section-label { margin-top: 6px; }
+.sl-app-shell .sl-category-mode-footer .sl-category-item-mode {
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  padding: 8px;
+}
+.sl-app-shell .sl-category-mode-footer .sl-mode-toggle {
+  grid-column: 3;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  min-width: 63px;
+}
+.sl-app-shell .sl-category-mode-footer .sl-mode-toggle-label {
+  display: block;
+  font-size: 10px;
+  text-align: center;
+  line-height: 1.15;
+}
+@media (max-width: 768px) {
+  .sl-app-shell .sl-topbar .sl-search > button::after { content: none !important; }
+}
