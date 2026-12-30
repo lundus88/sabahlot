@@ -5,6 +5,15 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      security_target:
+        description: "Select one security environment; Production requires separate owner approval"
+        type: choice
+        required: true
+        default: dev
+        options:
+          - dev
+          - production
 
 permissions:
   contents: read
@@ -45,6 +54,9 @@ jobs:
       - name: Execute all TypeScript QA suites
         shell: pwsh
         run: ./scripts/ai/run-all-qa.ps1
+
+      - name: Offline public-surface security QA
+        run: node --test scripts/security/public-surface-negative.qa.mjs
 
       - name: Browser regression QA
         shell: bash
@@ -91,30 +103,14 @@ jobs:
           echo "TypeScript + ESLint + build + all *.qa.ts/*.qa.tsx + browser QA are required for a green job."
 
   public-surface-security:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && (inputs.security_target == 'dev' || inputs.security_target == 'production')
     needs: release-gate
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: dev
-            url_secret: SABAHLOT_DEV_SUPABASE_URL
-            key_secret: SABAHLOT_DEV_PUBLISHABLE_KEY
-            eligible_secret: SABAHLOT_DEV_SECURITY_ELIGIBLE_LISTING_ID
-            inactive_secret: SABAHLOT_DEV_SECURITY_INACTIVE_LISTING_ID
-            expired_secret: SABAHLOT_DEV_SECURITY_EXPIRED_LISTING_ID
-            no_consent_secret: SABAHLOT_DEV_SECURITY_NO_CONSENT_LISTING_ID
-            attested_secret: SABAHLOT_DEV_SECURITY_FIXTURE_ATTESTED_AT
-          - target: production
-            url_secret: SABAHLOT_PROD_SUPABASE_URL
-            key_secret: SABAHLOT_PROD_PUBLISHABLE_KEY
-            eligible_secret: SABAHLOT_PROD_SECURITY_ELIGIBLE_LISTING_ID
-            inactive_secret: SABAHLOT_PROD_SECURITY_INACTIVE_LISTING_ID
-            expired_secret: SABAHLOT_PROD_SECURITY_EXPIRED_LISTING_ID
-            no_consent_secret: SABAHLOT_PROD_SECURITY_NO_CONSENT_LISTING_ID
-            attested_secret: SABAHLOT_PROD_SECURITY_FIXTURE_ATTESTED_AT
+    # A manual run must never test both environments by default.
+    # The selected target is bound to its exact origin again by the script.
+    env:
+      SECURITY_SECRET_PREFIX: ${{ inputs.security_target == 'production' && 'SABAHLOT_PROD' || 'SABAHLOT_DEV' }}
 
     steps:
       - name: Checkout
@@ -127,18 +123,18 @@ jobs:
 
       - name: Anonymous public-surface negative regression
         env:
-          SABAHLOT_SECURITY_TARGET_NAME: ${{ matrix.target }}
-          SABAHLOT_SECURITY_SUPABASE_URL: ${{ secrets[matrix.url_secret] }}
-          SABAHLOT_SECURITY_PUBLISHABLE_KEY: ${{ secrets[matrix.key_secret] }}
-          SABAHLOT_SECURITY_ELIGIBLE_LISTING_ID: ${{ secrets[matrix.eligible_secret] }}
-          SABAHLOT_SECURITY_INACTIVE_LISTING_ID: ${{ secrets[matrix.inactive_secret] }}
-          SABAHLOT_SECURITY_EXPIRED_LISTING_ID: ${{ secrets[matrix.expired_secret] }}
-          SABAHLOT_SECURITY_NO_CONSENT_LISTING_ID: ${{ secrets[matrix.no_consent_secret] }}
-          SABAHLOT_SECURITY_FIXTURE_ATTESTED_AT: ${{ secrets[matrix.attested_secret] }}
+          SABAHLOT_SECURITY_TARGET_NAME: ${{ inputs.security_target }}
+          SABAHLOT_SECURITY_SUPABASE_URL: ${{ secrets[format('{0}_SUPABASE_URL', env.SECURITY_SECRET_PREFIX)] }}
+          SABAHLOT_SECURITY_PUBLISHABLE_KEY: ${{ secrets[format('{0}_PUBLISHABLE_KEY', env.SECURITY_SECRET_PREFIX)] }}
+          SABAHLOT_SECURITY_ELIGIBLE_LISTING_ID: ${{ secrets[format('{0}_SECURITY_ELIGIBLE_LISTING_ID', env.SECURITY_SECRET_PREFIX)] }}
+          SABAHLOT_SECURITY_INACTIVE_LISTING_ID: ${{ secrets[format('{0}_SECURITY_INACTIVE_LISTING_ID', env.SECURITY_SECRET_PREFIX)] }}
+          SABAHLOT_SECURITY_EXPIRED_LISTING_ID: ${{ secrets[format('{0}_SECURITY_EXPIRED_LISTING_ID', env.SECURITY_SECRET_PREFIX)] }}
+          SABAHLOT_SECURITY_NO_CONSENT_LISTING_ID: ${{ secrets[format('{0}_SECURITY_NO_CONSENT_LISTING_ID', env.SECURITY_SECRET_PREFIX)] }}
+          SABAHLOT_SECURITY_FIXTURE_ATTESTED_AT: ${{ secrets[format('{0}_SECURITY_FIXTURE_ATTESTED_AT', env.SECURITY_SECRET_PREFIX)] }}
         run: node scripts/security/public-surface-negative.mjs
 
       - name: Security gate summary
         if: always()
         run: |
-          echo "Target: ${{ matrix.target }}"
+          echo "Target: ${{ inputs.security_target }}"
           echo "Read-only anonymous REST/RPC regression must pass; missing or stale fixture configuration fails closed."

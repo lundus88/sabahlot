@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState } from "react";
 import type { AppLanguage } from "@/lib/i18n/appLanguageStorage";
 import {
   getSmartNextRecommendations,
@@ -10,8 +11,9 @@ import {
 
 const COPY = {
   en: {
-    eyebrow: "Smart What Next?",
     title: "What should you do next?",
+    expand: "Show suggested actions",
+    collapse: "Hide suggested actions",
     empty: "Add some land information and SabahLot will suggest the next useful step.",
     actions: {
       upload_document: "Upload a Land Document",
@@ -29,8 +31,9 @@ const COPY = {
     } as Record<SmartNextReasonCode, string>,
   },
   ms: {
-    eyebrow: "Smart What Next?",
     title: "Apa tindakan seterusnya?",
+    expand: "Papar cadangan tindakan",
+    collapse: "Sembunyikan cadangan tindakan",
     empty: "Tambah maklumat tanah dan SabahLot akan cadangkan langkah berguna seterusnya.",
     actions: {
       upload_document: "Muat Naik Dokumen Tanah",
@@ -62,36 +65,50 @@ export default function SmartNextPanel({
 }: SmartNextPanelProps) {
   const copy = language === "ms" ? COPY.ms : COPY.en;
   const recommendations = getSmartNextRecommendations(context);
+  const [collapsed, setCollapsed] = useState(false);
+  const panelId = useId();
 
   return (
-    <section className="sl-smart-next" aria-label={copy.title}>
+    <section className={`sl-smart-next${collapsed ? " is-collapsed" : ""}`} aria-label={copy.title}>
       <div className="sl-smart-next-heading">
-        <span>{copy.eyebrow}</span>
         <h2>{copy.title}</h2>
+        <button
+          type="button"
+          className="sl-smart-next-toggle"
+          aria-expanded={!collapsed}
+          aria-controls={panelId}
+          aria-label={collapsed ? copy.expand : copy.collapse}
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          <span aria-hidden="true" />
+        </button>
       </div>
 
-      {recommendations.length === 0 ? (
-        <p className="sl-smart-next-empty">{copy.empty}</p>
-      ) : (
-        <div className="sl-smart-next-list">
-          {recommendations.map((recommendation, index) => (
-            <button
-              key={recommendation.action}
-              type="button"
-              className={`sl-smart-next-item ${
-                index === 0 ? "is-primary" : ""
-              }`}
-              onClick={() => onAction(recommendation.action)}
-            >
-              <span className="sl-smart-next-rank">{index + 1}</span>
-              <span className="sl-smart-next-copy">
-                <strong>{copy.actions[recommendation.action]}</strong>
-                <small>{copy.reasons[recommendation.reason]}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      <div id={panelId} hidden={collapsed}>
+        {recommendations.length === 0 ? (
+          <p className="sl-smart-next-empty">{copy.empty}</p>
+        ) : (
+          <div className="sl-smart-next-list">
+            {recommendations.map((recommendation, index) => (
+              <button
+                key={recommendation.action}
+                type="button"
+                className={`sl-smart-next-item ${index === 0 ? "is-primary" : ""}`}
+                onClick={() => {
+                  setCollapsed(true);
+                  onAction(recommendation.action);
+                }}
+              >
+                <span className="sl-smart-next-copy">
+                  <strong>{copy.actions[recommendation.action]}</strong>
+                  <small>{copy.reasons[recommendation.reason]}</small>
+                </span>
+                <span className="sl-smart-next-arrow" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
