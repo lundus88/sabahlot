@@ -72,11 +72,17 @@ function assertPublicKeyOnly(key) {
   if (key.startsWith("sb_publishable_")) return;
   const payload = decodeJwtPayload(key);
   assert(payload, "Unsupported API key format; expected publishable key or legacy anon JWT");
-  assert(payload.role === "anon", `Refusing JWT role ${String(payload.role)}; anon only`);
+  assert(payload.role === "anon", "Refusing non-anonymous JWT role");
 }
 
 assertPublicKeyOnly(apiKey);
-assert(/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(baseUrl), "Supabase URL must be an https://*.supabase.co origin");
+// Bind the label to the real project origin, not merely any Supabase hostname.
+const expectedOrigins = new Map([
+  ["dev", "https://xsflrehitrmobiyfbfhk.supabase.co"],
+  ["production", "https://mrkhhdfxoomkzirwgnwx.supabase.co"],
+]);
+assert(expectedOrigins.has(targetName), "Unknown security target");
+assert(baseUrl === expectedOrigins.get(targetName), "Supabase origin does not match the selected target");
 
 for (const [value, label] of [
   [eligibleListingId, "eligible listing fixture"],
@@ -86,6 +92,10 @@ for (const [value, label] of [
 ]) {
   assertUuid(value, label);
 }
+
+const fixtureIds = [eligibleListingId, inactiveListingId, expiredListingId, noConsentListingId];
+assert(new Set(fixtureIds.map((id) => id.toLowerCase())).size === fixtureIds.length,
+  "Security fixture IDs must be distinct");
 
 const attestedAt = new Date(attestedAtRaw);
 assert(!Number.isNaN(attestedAt.getTime()), "SABAHLOT_SECURITY_FIXTURE_ATTESTED_AT must be an ISO timestamp");
@@ -111,6 +121,7 @@ async function request(path, init = {}) {
         ...(init.headers || {}),
       },
       signal: controller.signal,
+      redirect: "error",
     });
     const text = await response.text();
     let json = null;
@@ -154,10 +165,16 @@ async function expectRpcHidden(listingId, label) {
 async function expectEligibleRpcVisible(listingId) {
   const rows = await callContactRpc(listingId);
   assert(rows.length === 1, "eligible fixture: expected exactly one public contact row");
-  const allowed = new Set(["phone", "email", "display_name", "company_name"]);
-  for (const key of Object.keys(rows[0] || {})) {
-    assert(allowed.has(key), `eligible fixture: unexpected RPC field ${key}`);
-  }
+  const row = rows[0];
+  const allowed = ["phone", "email", "display_name", "company_name"];
+  assert(row !== null && typeof row === "object" && !Array.isArray(row),
+    "eligible fixture: expected a contact object");
+  assert(Object.keys(row).length === allowed.length &&
+    allowed.every((key) => Object.hasOwn(row, key) &&
+      (row[key] === null || typeof row[key] === "string")),
+    "eligible fixture: unexpected RPC contact schema");
+  assert([row.phone, row.email].some((value) => typeof value === "string" && value.trim()),
+    "eligible fixture: expected a non-empty contact channel");
 }
 
 async function main() {
