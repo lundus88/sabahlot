@@ -11,6 +11,7 @@ import {
   reconcileAccountSession,
   type AccountSessionUserId,
 } from "@/lib/account-session-boundary";
+import { isLocalFirstMode } from "@/lib/runtime-profile";
 import {
   createClient,
 } from "@/lib/supabase/client";
@@ -29,7 +30,6 @@ export default function AccountSessionBoundary({
   const reloadStarted = useRef(false);
 
   useEffect(() => {
-    const supabase = createClient();
     let active = true;
 
     const applyUser = (nextUserId: AccountSessionUserId) => {
@@ -54,6 +54,14 @@ export default function AccountSessionBoundary({
       setReady(true);
     };
 
+    if (isLocalFirstMode()) {
+      // Anonymous is not an authenticated identity. Never restore a previous
+      // account namespace or contact legacy cloud services in this profile.
+      queueMicrotask(() => applyUser(null));
+      return () => { active = false; };
+    }
+
+    const supabase = createClient();
     const readCurrentUser = async () => {
       const { data } = await supabase.auth.getUser();
 

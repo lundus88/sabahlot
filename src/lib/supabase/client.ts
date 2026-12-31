@@ -1,6 +1,8 @@
+import { assertLegacyCloudAvailable } from "../runtime-profile";
  import { createBrowserClient } from "@supabase/ssr";
 
 export function createClient() {
+  assertLegacyCloudAvailable();
   const supabaseUrl =
     process.env.NEXT_PUBLIC_SUPABASE_URL;
 

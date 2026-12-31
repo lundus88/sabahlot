@@ -1,0 +1,63 @@
+name: SabahLot Cloudflare Preview QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'cloudflare/**'
+      - 'functions/**'
+      - 'src/**'
+      - 'scripts/ai/**'
+      - '.github/workflows/cloudflare-preview-qa.yml'
+permissions:
+  contents: read
+jobs:
+  preview-qa:
+    # Standard GitHub-hosted runners on this public repository; no billing
+    # escalation, deployment, secrets, Cloudflare API, or remote D1 usage.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Synthetic D1 and authenticated API security
+        run: |
+          node --experimental-strip-types cloudflare/tests/lot-store.qa.mjs
+          node cloudflare/tests/preview-api.qa.mjs
+      - name: Local-only and Cloudflare static exports (no deployment)
+        run: |
+          node scripts/ai/build-local-first-pages.mjs /tmp/sabahlot-local
+          node scripts/ai/local-first-static.qa.mjs /tmp/sabahlot-local
+          node scripts/ai/build-local-first-pages.mjs /tmp/sabahlot-cloud cloudflare-preview
+          node scripts/ai/local-first-static.qa.mjs /tmp/sabahlot-cloud cloudflare-preview
+      - name: Chromium mobile viewport regression (not physical Android)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 3100 --bind 127.0.0.1 --directory /tmp/sabahlot-local >/tmp/sl-static.log 2>&1 &
+          HTTP_PID=$!
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"
+          "$CHROME_BIN" --headless=new --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/sl-preview-chrome --remote-debugging-port=9223 about:blank >/tmp/sl-chrome.log 2>&1 &
+          CHROME_PID=$!
+          trap 'kill "$CHROME_PID" "$HTTP_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3100/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3100/ >/dev/null
+          SABAHLOT_QA_URL=http://127.0.0.1:3100 SABAHLOT_CDP_URL=http://127.0.0.1:9223 node src/lib/preliminary-record.browser.qa.mjs
+      - name: Cloudflare geometry handoff Chromium viewport (synthetic API)
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"
+          "$CHROME_BIN" --headless=new --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/sl-preview-outbox-chrome --remote-debugging-port=9224 about:blank >/tmp/sl-outbox-chrome.log 2>&1 &
+          CHROME_PID=$!
+          trap 'kill "$CHROME_PID" 2>/dev/null || true' EXIT
+          node scripts/ai/cloudflare-outbox.browser.qa.mjs /tmp/sabahlot-cloud

@@ -17,6 +17,7 @@ import FieldGpsLite from "@/components/FieldGpsLite";
 import BetaNoticeModal from "@/components/beta/BetaNoticeModal";
 import PublicBetaLabel from "@/components/beta/PublicBetaLabel";
 
+import { isLocalFirstMode } from "@/lib/runtime-profile";
 import {
   createClient,
 } from "@/lib/supabase/client";
@@ -2119,10 +2120,15 @@ export default function HomePage() {
 
   useEffect(() => {
     let active = true;
-    const supabase = createClient();
-
     const prepareAccountStorage = async () => {
-      const { data } = await supabase.auth.getUser();
+      if (isLocalFirstMode()) {
+        if (active) {
+          activateAccountLocalStorage(null);
+          setAccountStorageReady(true);
+        }
+        return;
+      }
+      const { data } = await createClient().auth.getUser();
 
       if (!active) {
         return;
@@ -2927,6 +2933,7 @@ export default function HomePage() {
 
         try {
           localRecord = saveLocalLot({
+            localOnly: isLocalFirstMode(),
             projectId:
               projectIdForSave,
             lotName,
@@ -2958,6 +2965,23 @@ export default function HomePage() {
           setSaveMessage(
             text.saveFailed,
           );
+          setIsSaving(false);
+          return;
+        }
+
+        if (isLocalFirstMode()) {
+          setParentCloudSync({ status: "local_only", localOnlyReason: "gate_disabled" });
+          setGeometryCloudSync({ status: "idle" });
+          setPartiesCloudSync({ status: "idle" });
+          setPointsCloudSync({ status: "idle" });
+          setDocumentsCloudSync({ status: "idle" });
+          setSaveMessage(documentUploads.length
+            ? (language === "ms"
+              ? "Lot disimpan pada peranti. Lampiran belum disimpan; kekalkan fail asal."
+              : language === "zh"
+                ? "地块已保存在设备上。附件尚未保存，请保留原文件。"
+                : "Lot saved on this device. Attachments are not saved; keep the original files.")
+            : text.saved);
           setIsSaving(false);
           return;
         }
@@ -3330,6 +3354,10 @@ export default function HomePage() {
 
       try {
         setLocalLots(getLocalLots());
+        if (isLocalFirstMode()) {
+          setSavedLots([]);
+          return;
+        }
 
         const supabase =
           createClient();
@@ -9884,7 +9912,7 @@ export default function HomePage() {
                           {lot.lot_name}
                         </strong>
                         <span className="sl-status-badge">
-                          {lot.sync_status ===
+                          {!isLocalFirstMode() && lot.sync_status ===
                           "synced"
                             ? text.synced
                             : text.local}

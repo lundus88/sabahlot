@@ -1,5 +1,7 @@
 "use client";
 
+import { isLocalFirstMode } from "@/lib/runtime-profile";
+
 import {
   useEffect,
   useMemo,
@@ -126,6 +128,10 @@ export default function OfflineMapLite({
   }
 
   const prepareOfflineMap = async () => {
+    if (isLocalFirstMode()) {
+      setMessage("Offline tile downloads are disabled in Local-First preview until a permitted tile source is available.");
+      return;
+    }
     if (!mapView) {
       setMessage(
         "Map view is not ready.",
@@ -207,6 +213,10 @@ export default function OfflineMapLite({
             </p>
           )}
 
+          {isLocalFirstMode() && (
+            <p className="sl-field-gps-warning">Offline tile downloads are disabled in this preview.</p>
+          )}
+
           {!supported && (
             <p className="sl-field-gps-warning">
               Offline map cache is not supported in this browser.
@@ -229,6 +239,7 @@ export default function OfflineMapLite({
               type="button"
               onClick={prepareOfflineMap}
               disabled={
+                isLocalFirstMode() ||
                 !supported ||
                 !online ||
                 preparing ||
