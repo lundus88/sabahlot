@@ -77,3 +77,12 @@ if (!legacyLoaded || JSON.stringify(legacyLoaded.land_record) !== JSON.stringify
 }
 
 console.log("Local lot Save -> Load QA: PASS");
+
+// Local-first revisions must never inherit a prior cloud acknowledgement.
+const previous = getLocalLots()[0];
+storage.setItem(LOCAL_LOTS_STORAGE_KEY, JSON.stringify([{ ...previous, sync_status: "synced" }]));
+const localOnly = saveLocalLot({ projectId: previous.id, lotName: previous.lot_name, polygon, localOnly: true });
+if (localOnly.sync_status !== "local_only" || getLocalLots()[0].sync_status !== "local_only") {
+  throw new Error("Local-first revision must not claim cloud sync");
+}
+console.log("Local-first save acknowledgement QA: PASS");

@@ -1,5 +1,6 @@
 "use client";
 
+import { isLocalFirstMode } from "@/lib/runtime-profile";
 import type { ChangeEvent } from "react";
 
 import { Icon } from "@/app/components/Map";
@@ -142,6 +143,9 @@ export default function DocumentGuideScreen({
         </header>
 
         <div className="sl-document-guide-upload">
+          {isLocalFirstMode() && (
+            <p role="status">{language === "ms" ? "Pratonton setempat: lampiran hanya berada dalam sesi ini dan belum disimpan secara kekal. Kekalkan fail asal." : "Local preview: attachments are session-only and not durably saved. Keep the original files."}</p>
+          )}
           <label>
             <span>{copy.typeLabel}</span>
             <select

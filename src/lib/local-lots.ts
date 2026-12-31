@@ -132,6 +132,8 @@ export interface LocalPdfIdentities {
 }
 
 interface SaveLocalLotInput {
+  /** Explicit local-only revision: never claim a cloud acknowledgement. */
+  localOnly?: boolean;
   projectId?: string | null;
   lotName: string;
   lotNumber?: string;
@@ -914,9 +916,11 @@ export function saveLocalLot(
     point_count:
       input.polygon.coordinates.length,
     sync_status:
-      existing?.sync_status === "synced"
-        ? "synced"
-        : "pending_sync",
+      input.localOnly
+        ? "local_only"
+        : existing?.sync_status === "synced"
+          ? "synced"
+          : "pending_sync",
     schemaVersion:
       LOCAL_LOT_SCHEMA_VERSION,
     version: (existing?.version ?? 0) + 1,

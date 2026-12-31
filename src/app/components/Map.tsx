@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import "leaflet/dist/leaflet.css";
+import { isLocalFirstMode } from "@/lib/runtime-profile";
 
 import type {
   DrawingLineStyle,
@@ -259,7 +260,7 @@ const DEFAULT_CENTRE: CoordinatePair = [
 const DEFAULT_ZOOM = 8;
 
 const DEFAULT_BASEMAP: BaseMapId =
-  "hybridOpenSource";
+  isLocalFirstMode() ? "osmStandard" : "hybridOpenSource";
 const WEB_DRAWING_LINE_COLOR =
   "#DC2626";
 const WEB_DRAWING_SELECTED_COLOR =
@@ -2068,6 +2069,7 @@ function createPolygonResult(
 function getBaseMap(
   id: BaseMapId,
 ): BaseMapDefinition {
+  if (isLocalFirstMode()) return BASE_MAPS[0];
   return (
     BASE_MAPS.find(
       (
@@ -9072,8 +9074,7 @@ export default function Map({
       ChangeEvent<HTMLSelectElement>,
   ) => {
     const selected =
-      event.target
-        .value as BaseMapId;
+      isLocalFirstMode() ? "osmStandard" : event.target.value as BaseMapId;
 
     const L =
       leafletRef.current;
@@ -10660,7 +10661,7 @@ export default function Map({
               }
               disabled={!mapReady}
             >
-              {BASE_MAPS.map(
+              {BASE_MAPS.filter((layer) => !isLocalFirstMode() || layer.id === "osmStandard").map(
                 (
                   definition,
                 ) => (

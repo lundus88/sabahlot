@@ -8,6 +8,7 @@ import {
   type FeedbackIssueType,
 } from "@/lib/feedback/feedbackStorage";
 import { syncFeedbackToCloud } from "@/lib/feedback/feedback-cloud-sync";
+import { isLocalFirstMode } from "@/lib/runtime-profile";
 import { createClient } from "@/lib/supabase/client";
 import {
   REGION_DEFINITIONS,
@@ -101,6 +102,8 @@ export default function FeedbackModal({
     // guarded here. No retry queue -- a failed attempt is simply not
     // retried (see docs/ai/SPRINT_BRIEF_feedback-cloud-sync.md, Design
     // decision 4).
+    if (isLocalFirstMode()) return;
+
     try {
       void syncFeedbackToCloud(createClient(), form);
     } catch {

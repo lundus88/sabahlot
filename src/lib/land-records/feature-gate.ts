@@ -1,3 +1,5 @@
+import { isLocalFirstMode } from "../runtime-profile";
+
 // Sprint 02B/02C: gates cloud read and cloud write to Dev only.
 //
 // No existing feature-flag mechanism or env-based Dev/Beta/Prod switch
@@ -58,6 +60,7 @@ const PRODUCTION_READ_ENABLED_CONSTANT = true;
  * and therefore different hostnames) returns true.
  */
 export function isTargetingSabahlotDevProject(): boolean {
+  if (isLocalFirstMode()) return false;
   const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!configuredUrl) return false;
 
@@ -81,6 +84,7 @@ export function isTargetingSabahlotDevProject(): boolean {
  * already-verified dev matching logic stays untouched by this sprint.
  */
 export function isTargetingSabahlotProductionProject(): boolean {
+  if (isLocalFirstMode()) return false;
   const configuredUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!configuredUrl) return false;
 
