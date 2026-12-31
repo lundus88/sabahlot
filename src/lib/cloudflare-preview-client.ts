@@ -27,3 +27,6 @@ export async function listPreviewLots(scope:string,signal?:AbortSignal):Promise<
 export async function createPreviewLot(scope:string,id:string,mutationId:string,geometry:PreviewGeometry):Promise<void> { await call("lots",{method:"POST",scope,body:{id,mutationId,geometry}}); }
 export async function updatePreviewLot(scope:string,id:string,expectedRevision:number,mutationId:string,geometry:PreviewGeometry):Promise<void> { await call("lots/"+encodeURIComponent(id),{method:"PUT",scope,body:{expectedRevision,mutationId,geometry}}); }
 export async function deletePreviewLot(scope:string,id:string,expectedRevision:number,mutationId:string):Promise<void> { await call("lots/"+encodeURIComponent(id),{method:"DELETE",scope,body:{expectedRevision,mutationId}}); }
+
+/** Receipt used by the explicit persistent geometry snapshot outbox. */
+export async function createPreviewLotReceipt(scope:string,id:string,mutationId:string,geometry:PreviewGeometry):Promise<{status:unknown;record?:unknown}> { return await call("lots",{method:"POST",scope,body:{id,mutationId,geometry}}); }

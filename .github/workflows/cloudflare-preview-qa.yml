@@ -35,7 +35,7 @@ jobs:
           node scripts/ai/build-local-first-pages.mjs /tmp/sabahlot-local
           node scripts/ai/local-first-static.qa.mjs /tmp/sabahlot-local
           node scripts/ai/build-local-first-pages.mjs /tmp/sabahlot-cloud cloudflare-preview
-          node scripts/ai/local-first-static.qa.mjs /tmp/sabahlot-cloud
+          node scripts/ai/local-first-static.qa.mjs /tmp/sabahlot-cloud cloudflare-preview
       - name: Chromium mobile viewport regression (not physical Android)
         shell: bash
         run: |
@@ -52,3 +52,12 @@ jobs:
           done
           curl -fsS http://127.0.0.1:3100/ >/dev/null
           SABAHLOT_QA_URL=http://127.0.0.1:3100 SABAHLOT_CDP_URL=http://127.0.0.1:9223 node src/lib/preliminary-record.browser.qa.mjs
+      - name: Cloudflare geometry handoff Chromium viewport (synthetic API)
+        shell: bash
+        run: |
+          set -euo pipefail
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser)"
+          "$CHROME_BIN" --headless=new --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/sl-preview-outbox-chrome --remote-debugging-port=9224 about:blank >/tmp/sl-outbox-chrome.log 2>&1 &
+          CHROME_PID=$!
+          trap 'kill "$CHROME_PID" 2>/dev/null || true' EXIT
+          node scripts/ai/cloudflare-outbox.browser.qa.mjs /tmp/sabahlot-cloud

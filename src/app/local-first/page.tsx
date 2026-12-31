@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import CloudflareGeometryHandoff from "@/components/CloudflareGeometryHandoff";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isCloudflarePreviewMode } from "@/lib/runtime-profile";
 import { readPreviewSession, startPreviewLogin, endPreviewLogin, listPreviewLots, createPreviewLot, updatePreviewLot, deletePreviewLot, type PreviewLot, type PreviewSession, type PreviewGeometry } from "@/lib/cloudflare-preview-client";
 
@@ -59,12 +60,14 @@ function CloudflareAccount() {
     if(currentScope.current===scope)setLots(records);
   }
   const scope=session?.scope;
+  const handoffActive=useCallback(()=>!!scope && currentScope.current===scope && document.visibilityState==="visible",[scope]);
   return <section aria-label="Cloudflare isolated preview account" style={{border:"1px solid #94a3b8",padding:18,borderRadius:12,margin:"20px 0"}}>
     <h2>Cloudflare — akaun preview terasing</h2>
     <p>Ujian terhad kepada geometri. Gunakan data sintetik sahaja. Tiada migrasi automatik rekod peranti, dokumen atau identiti pelanggan. Sesi ini berasingan daripada peta setempat.</p>
     {error&&<p role="alert">{error}</p>}
     {!session?<button onClick={()=>window.location.reload()}>Semak semula sesi</button>:!session.user?<><div ref={host}/><button disabled={!challenge||busy} onClick={()=>void withAction(async()=>{try{await startPreviewLogin(challenge)}catch(e){setChallenge("");if(widget.current!==null)turnstile()?.reset(widget.current);throw e}})}>Log masuk Google (preview)</button></>:<>
       <div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button disabled={busy} onClick={()=>scope&&void withAction(async()=>{currentScope.current=null;setLots([]);setEditing(null);setGeometry(emptyGeometry);setSession(null);await endPreviewLogin(scope);window.location.reload();})}>Log keluar</button><button disabled={busy} onClick={()=>scope&&void withAction(()=>refreshRecords(scope))}>Muat semula senarai</button></div>
+      {scope&&<CloudflareGeometryHandoff key={scope} owner={session.user.id} scope={scope} active={handoffActive} onSent={()=>refreshRecords(scope)}/>}
       <h3>Geometri akaun (maksimum 50 rekod terkini)</h3>
       {lots.length===0?<p>Tiada rekod.</p>:<ul>{lots.map(lot=><li key={lot.id}><button disabled={busy} onClick={()=>{setEditing(lot);setGeometry(lot.payload);setAttempt(null);}}>{(()=>{try{return (JSON.parse(lot.payload) as PreviewGeometry).label}catch{return lot.id}})()} — v{lot.revision}</button></li>)}</ul>}
       <label htmlFor="preview-geometry">{editing?"Sunting geometri (JSON)":"Geometri baharu (JSON)"}</label>

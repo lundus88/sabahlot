@@ -46,6 +46,9 @@ try {
   }
   const redirects = disabled.flatMap(route => [`/${route} /local-first/ 302`, `/${route}/* /local-first/ 302`]);
   await writeFile(join(out,"_redirects"), redirects.join("\n") + "\n");
+  // Pages otherwise invokes Functions on static assets too. Restrict invocation
+  // to the preview API, and disable it entirely for the pure local profile.
+  await writeFile(join(out,"_routes.json"), JSON.stringify({version:1,include:["/api/v1/*"],exclude:profile==="local-first"?["/*"]:[]},null,2)+"\n");
   // Local-first cold-start foundation: only trusted, static, same-origin files.
   // Never prefetch tiles or cache authenticated / dynamic responses.
   const shell = ["/", "/local-first/", "/manual-beta/", "/ar-stakeout/"];

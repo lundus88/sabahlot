@@ -112,3 +112,8 @@ export function activateAccountLocalStorage(
   restoreWorkingSet(storage, nextOwner);
   storage.setItem(ACTIVE_OWNER_KEY, nextOwner);
 }
+
+/** Read only the explicitly active anonymous namespace; never switch it. */
+export function isAnonymousAccountLocalStorage(storage: Storage = window.localStorage): boolean {
+  return storage.getItem(ACTIVE_OWNER_KEY) === ANONYMOUS_OWNER;
+}

@@ -19,3 +19,9 @@ for(const request of ['https://tile.openstreetmap.org/10/1/1.png','https://previ
 let count=0, bytes=0;
 async function inspect(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())await inspect(path);else if(entry.isFile()){count++; const size=(await stat(path)).size;bytes+=size;assert.ok(size<=25*1024*1024);if(/\.(js|html|txt|json|webmanifest)$/.test(path)){const text=await readFile(path,'utf8');assert.ok(!/sb_secret_[A-Za-z0-9_-]{20,}|sb_publishable_[A-Za-z0-9_-]{20,}|eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{25,}\.[A-Za-z0-9_-]{20,}/.test(text),'Potential key pattern');}}}}
 await inspect(out);assert.ok(count<=20000);const redirects=await readFile(join(out,'_redirects'),'utf8');for(const route of ['auth','admin','listing-partners','listings']){assert.ok(redirects.includes(`/${route}/* /local-first/ 302`));assert.match(await readFile(join(out,route,'index.html'),'utf8'),/Perkhidmatan awan belum tersedia/)}console.log(`PASS: ${count} files (${bytes} bytes), preview limits, redirects and limited credential-pattern scan`);
+
+const rules=JSON.parse(await readFile(join(out,"_routes.json"),"utf8"));
+assert.deepEqual(rules.include,["/api/v1/*"]);assert.equal(rules.version,1);
+const profile=process.argv[3]??"local-first";assert.ok(["local-first","cloudflare-preview"].includes(profile));
+assert.deepEqual(rules.exclude,profile==="local-first"?["/*"]:[]);
+console.log("PASS: static asset requests bypass Pages Functions; local profile can exclude all API routes");
